@@ -25,6 +25,7 @@ import { CreateSourceRequest } from '@/lib/types/api'
 
 const createSourceSchema = z.object({
   type: z.enum(['link', 'upload', 'text']),
+  sourceType: z.enum(['performance', 'evaluation']),  // ← 추가
   title: z.string().optional(),
   url: z.string().optional(),
   content: z.string().optional(),
@@ -67,6 +68,7 @@ interface AddSourceDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   defaultNotebookId?: string
+  sourceType: 'performance' | 'evaluation'
 }
 
 const WIZARD_STEPS: readonly WizardStep[] = [
@@ -83,8 +85,10 @@ interface ProcessingState {
 export function AddSourceDialog({ 
   open, 
   onOpenChange, 
-  defaultNotebookId 
+  defaultNotebookId,
+  sourceType,
 }: AddSourceDialogProps) {
+  console.log('🔍 AddSourceDialog received sourceType:', sourceType)  // ← 추가
   // Simplified state management
   const [currentStep, setCurrentStep] = useState(1)
   const [processing, setProcessing] = useState(false)
@@ -114,6 +118,7 @@ export function AddSourceDialog({
   } = useForm<CreateSourceFormData>({
     resolver: zodResolver(createSourceSchema),
     defaultValues: {
+      sourceType: sourceType,  // ← 추가 (props에서 받은 값)
       notebooks: defaultNotebookId ? [defaultNotebookId] : [],
       embed: settings?.default_embedding_option === 'always' || settings?.default_embedding_option === 'ask',
       async_processing: true,
@@ -135,6 +140,7 @@ export function AddSourceDialog({
                          (settings.default_embedding_option === 'ask')
 
       reset({
+        sourceType: sourceType,  // ← 추가
         notebooks: defaultNotebookId ? [defaultNotebookId] : [],
         embed: embedValue,
         async_processing: true,
@@ -229,6 +235,9 @@ export function AddSourceDialog({
       setProcessing(true)
       setProcessingStatus({ message: 'Submitting source for processing...' })
 
+      console.log('📤 Submitting sourceType:', sourceType)  // ← 추가
+      console.log('📤 Form data sourceType:', data.sourceType)  // ← 추가
+
       const createRequest: CreateSourceRequest = {
         type: data.type,
         notebooks: selectedNotebooks,
@@ -239,6 +248,7 @@ export function AddSourceDialog({
         embed: data.embed,
         delete_source: false,
         async_processing: true, // Always use async processing for frontend submissions
+        sourceType: data.sourceType, // Defaulting to 'performance' for new sources
       }
 
       

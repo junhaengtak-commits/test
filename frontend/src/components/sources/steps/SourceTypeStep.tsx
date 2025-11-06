@@ -11,6 +11,7 @@ import { Controller } from "react-hook-form"
 
 interface CreateSourceFormData {
   type: 'link' | 'upload' | 'text'
+  sourceType: 'performance' | 'evaluation'  // ← 추가
   title?: string
   url?: string
   content?: string

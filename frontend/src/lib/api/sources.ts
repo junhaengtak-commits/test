@@ -33,6 +33,7 @@ export const sourcesApi = {
     
     // Add basic fields
     formData.append('type', data.type)
+    formData.append('sourceType', data.sourceType)  // ← 이 한 줄 추가
     
     if (data.notebooks !== undefined) {
       formData.append('notebooks', JSON.stringify(data.notebooks))

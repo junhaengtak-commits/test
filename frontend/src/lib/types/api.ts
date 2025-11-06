@@ -18,32 +18,32 @@ export interface NoteResponse {
   updated: string
 }
 
-export interface SourceListResponse {
-  id: string
-  title: string | null
-  topics?: string[]                  // Make optional to match Python API
-  asset: {
-    file_path?: string
-    url?: string
-  } | null
-  embedded: boolean
-  embedded_chunks: number            // ADD: From Python API
-  insights_count: number
-  created: string
-  updated: string
-  file_available?: boolean
-  // ADD: Async processing fields from Python API
-  command_id?: string
-  status?: string
-  processing_info?: Record<string, unknown>
-}
+// export interface SourceListResponse {
+//   id: string
+//   title: string | null
+//   topics?: string[]                  // Make optional to match Python API
+//   asset: {
+//     file_path?: string
+//     url?: string
+//   } | null
+//   embedded: boolean
+//   embedded_chunks: number            // ADD: From Python API
+//   insights_count: number
+//   created: string
+//   updated: string
+//   file_available?: boolean
+//   // ADD: Async processing fields from Python API
+//   command_id?: string
+//   status?: string
+//   processing_info?: Record<string, unknown>
+// }
 
-export interface SourceDetailResponse extends SourceListResponse {
-  full_text: string
-  notebooks?: string[]  // List of notebook IDs this source is linked to
-}
+// export interface SourceDetailResponse extends SourceListResponse {
+//   full_text: string
+//   notebooks?: string[]  // List of notebook IDs this source is linked to
+// }
 
-export type SourceResponse = SourceDetailResponse
+// export type SourceResponse = SourceDetailResponse
 
 export interface SourceStatusResponse {
   status?: string
@@ -94,6 +94,7 @@ export interface CreateSourceRequest {
   delete_source?: boolean
   // New async processing support
   async_processing?: boolean
+  sourceType: 'performance' | 'evaluation' // Added to distinguish source types
 }
 
 export interface UpdateNoteRequest {
@@ -224,3 +225,44 @@ export interface BuildContextResponse {
   token_count: number
   char_count: number
 }
+
+
+// Base interface (공통)
+export interface BaseSource {
+  id: string
+  title: string | null
+  topics?: string[]
+  asset: { file_path?: string; url?: string } | null
+  embedded: boolean
+  embedded_chunks: number
+  insights_count: number
+  created: string
+  updated: string
+  file_available?: boolean
+  command_id?: string
+  status?: string
+  processing_info?: Record<string, unknown>
+}
+
+// Performance
+export interface PerformanceListResponse extends BaseSource {}
+
+// Evaluation
+export interface EvaluationListResponse extends BaseSource {}
+
+// Union type (양쪽 타입 모두 처리)
+export type SourceListResponse = PerformanceListResponse | EvaluationListResponse
+
+// Detail responses
+export interface PerformanceDetailResponse extends PerformanceListResponse {
+  full_text: string
+  notebooks?: string[]
+}
+
+export interface EvaluationDetailResponse extends EvaluationListResponse {
+  full_text: string
+  notebooks?: string[]
+}
+
+export type SourceDetailResponse = PerformanceDetailResponse | EvaluationDetailResponse
+export type SourceResponse = SourceDetailResponse

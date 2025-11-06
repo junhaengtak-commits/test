@@ -25,6 +25,7 @@ interface AddExistingSourceDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   notebookId: string
+  sourceType: 'performance' | 'evaluation'
   onSuccess?: () => void
 }
 
@@ -32,6 +33,7 @@ export function AddExistingSourceDialog({
   open,
   onOpenChange,
   notebookId,
+  sourceType,
   onSuccess,
 }: AddExistingSourceDialogProps) {
   const [searchQuery, setSearchQuery] = useState('')

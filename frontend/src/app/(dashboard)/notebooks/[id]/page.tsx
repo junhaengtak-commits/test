@@ -5,6 +5,10 @@ import { useParams } from 'next/navigation'
 import { AppShell } from '@/components/layout/AppShell'
 import { NotebookHeader } from '../components/NotebookHeader'
 import { SourcesColumn } from '../components/SourcesColumn'
+import { PerformanceColumn } from '../components/PerformanceColumn'
+import { EvaluationColumn } from '../components/EvaluationColumn'
+import { PerformanceListResponse } from '@/lib/types/api'
+import { EvaluationListResponse } from '@/lib/types/api'
 import { NotesColumn } from '../components/NotesColumn'
 import { ChatColumn } from '../components/ChatColumn'
 import { useNotebook } from '@/lib/hooks/use-notebooks'
@@ -34,6 +38,12 @@ export default function NotebookPage() {
     sources: {},
     notes: {}
   })
+
+  // 추가 (디버깅용)
+  useEffect(() => {
+    console.log('All sources:', sources)
+    console.log('Sources with sourceType:', sources?.map(s => ({ id: s.id, sourceType: (s as any).sourceType })))
+  }, [sources])
 
   // Initialize default selections when sources/notes load
   useEffect(() => {
@@ -109,17 +119,40 @@ export default function NotebookPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full min-h-0">
             <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 h-full min-h-0">
               <div className="flex flex-col h-full min-h-0 overflow-hidden">
-                <SourcesColumn
-                  sources={sources}
+                <PerformanceColumn
+                  sourceType="performance"
+                  sources={sources?.filter((s): s is PerformanceListResponse => {
+                  // Performance 소스만 필터링
+                    const sourceType = (s as any).sourceType ?? 'performance'  // ← 기본값: performance
+                    return sourceType === 'performance'
+                  })}
                   isLoading={sourcesLoading}
                   notebookId={notebookId}
                   notebookName={notebook?.name}
                   onRefresh={refetchSources}
                   contextSelections={contextSelections.sources}
                   onContextModeChange={(sourceId, mode) => handleContextModeChange(sourceId, mode, 'source')}
+                  
                 />
               </div>
               <div className="flex flex-col h-full min-h-0 overflow-hidden">
+                <EvaluationColumn
+                  sourceType="evaluation"
+                  sources={sources?.filter((s): s is EvaluationListResponse => {
+                  // evaluation 소스만 필터링
+                    const sourceType = (s as any).sourceType ?? 'evaluation'  // ← 기본값: evaluation
+                    return sourceType === 'evaluation'
+                  })}
+                  isLoading={sourcesLoading}
+                  notebookId={notebookId}
+                  notebookName={notebook?.name}
+                  onRefresh={refetchSources}
+                  contextSelections={contextSelections.sources}
+                  onContextModeChange={(sourceId, mode) => handleContextModeChange(sourceId, mode, 'source')}
+                  
+                />
+              </div>
+              {/* <div className="flex flex-col h-full min-h-0 overflow-hidden">
                 <NotesColumn
                   notes={notes}
                   isLoading={notesLoading}
@@ -127,7 +160,7 @@ export default function NotebookPage() {
                   contextSelections={contextSelections.notes}
                   onContextModeChange={(noteId, mode) => handleContextModeChange(noteId, mode, 'note')}
                 />
-              </div>
+              </div> */}
             </div>
 
             <div className="flex flex-col h-full min-h-0 overflow-hidden">

@@ -284,6 +284,7 @@ class SourceCreate(BaseModel):
     )
     # Required fields
     type: str = Field(..., description="Source type: link, upload, or text")
+    sourceType: str = Field(..., description="Source category: performance, evaluation")
     url: Optional[str] = Field(None, description="URL for link type")
     file_path: Optional[str] = Field(None, description="File path for upload type")
     content: Optional[str] = Field(None, description="Text content for text type")
@@ -342,6 +343,7 @@ class SourceResponse(BaseModel):
     processing_info: Optional[Dict] = None
     # Notebook associations
     notebooks: Optional[List[str]] = None
+    sourceType: str = "performance"
 
 
 class SourceListResponse(BaseModel):
@@ -359,6 +361,7 @@ class SourceListResponse(BaseModel):
     command_id: Optional[str] = None
     status: Optional[str] = None
     processing_info: Optional[Dict[str, Any]] = None
+    sourceType: str = "performance"
 
 
 # Context API models
