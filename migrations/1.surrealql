@@ -9,6 +9,7 @@ DEFINE FIELD IF NOT EXISTS
 DEFINE FIELD IF NOT EXISTS title ON TABLE source TYPE option<string>;
 DEFINE FIELD IF NOT EXISTS topics ON TABLE source TYPE option<array<string>>;
 DEFINE FIELD IF NOT EXISTS full_text ON TABLE source TYPE option<string>;
+DEFINE FIELD IF NOT EXISTS sourceType ON TABLE source TYPE option<string>;
 
 DEFINE FIELD IF NOT EXISTS created ON source DEFAULT time::now() VALUE $before OR time::now();
 DEFINE FIELD IF NOT EXISTS updated ON source DEFAULT time::now() VALUE time::now();

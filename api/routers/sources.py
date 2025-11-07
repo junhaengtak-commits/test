@@ -85,7 +85,7 @@ async def save_uploaded_file(upload_file: UploadFile) -> str:
 
 def parse_source_form_data(
     type: str = Form(...),
-    sourceType: str = Form("performance"),
+    sourceType: str = Form(...),
     notebook_id: Optional[str] = Form(None),
     notebooks: Optional[str] = Form(None),  # JSON string of notebook IDs
     url: Optional[str] = Form(None),
@@ -143,7 +143,8 @@ def parse_source_form_data(
             delete_source=delete_source_bool,
             async_processing=async_processing_bool,
         )
-        pass  # SourceCreate instance created successfully
+        logger.debug(f"parse_source_form_data: received type={type}, sourceType={sourceType}, notebook_id={notebook_id}, notebooks={notebooks}")
+        # pass  # SourceCreate instance created successfully
     except Exception as e:
         logger.error(f"Failed to create SourceCreate instance: {e}")
         raise
@@ -162,6 +163,9 @@ async def get_sources(
         "updated", description="Field to sort by (created or updated)"
     ),
     sort_order: str = Query("desc", description="Sort order (asc or desc)"),
+    sourceType: Optional[str] = Query(
+        None, description="Filter by source type (performance or evaluation)"
+        ),
 ):
     """Get sources with pagination and sorting support."""
     try:
@@ -187,10 +191,11 @@ async def get_sources(
 
             # Query sources for specific notebook - include command field
             query = f"""
-                SELECT id, asset, created, title, updated, topics, command,
+                SELECT id, asset, created, title, updated, topics, command, sourceType,
                 (SELECT VALUE count() FROM source_insight WHERE source = $parent.id GROUP ALL)[0].count OR 0 AS insights_count,
                 ((SELECT VALUE id FROM source_embedding WHERE source = $parent.id LIMIT 1)) != NONE AS embedded
                 FROM (select value in from reference where out=$notebook_id)
+                {'WHERE sourceType = $sourceType' if sourceType else ''}
                 {order_clause}
                 LIMIT $limit START $offset
             """
@@ -200,12 +205,13 @@ async def get_sources(
                     "notebook_id": ensure_record_id(notebook_id),
                     "limit": limit,
                     "offset": offset,
+                    "sourceType": sourceType,
                 },
             )
         else:
             # Query all sources - include command field
             query = f"""
-                SELECT id, asset, created, title, updated, topics, command,
+                SELECT id, asset, created, title, updated, topics, command, sourceType,
                 (SELECT VALUE count() FROM source_insight WHERE source = $parent.id GROUP ALL)[0].count OR 0 AS insights_count,
                 ((SELECT VALUE id FROM source_embedding WHERE source = $parent.id LIMIT 1)) != NONE AS embedded
                 FROM source
@@ -322,7 +328,7 @@ async def get_sources(
                     command_id=command_id,
                     status=status,
                     processing_info=processing_info,
-                    sourceType=row.get("sourceType", "performance"),
+                    sourceType=row.get("sourceType") or "performance",
                 )
             )
 
@@ -565,6 +571,7 @@ async def create_source(
                     embedded_chunks=embedded_chunks,
                     created=str(processed_source.created),
                     updated=str(processed_source.updated),
+                    sourceType=processed_source.sourceType,
                     # No command_id or status for sync processing (legacy behavior)
                 )
 
@@ -704,6 +711,7 @@ async def get_source(source_id: str):
             processing_info=processing_info,
             # Notebook associations
             notebooks=notebook_ids,
+            sourceType=source.sourceType or "performance",
         )
     except HTTPException:
         raise

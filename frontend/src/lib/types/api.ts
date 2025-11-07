@@ -94,7 +94,7 @@ export interface CreateSourceRequest {
   delete_source?: boolean
   // New async processing support
   async_processing?: boolean
-  sourceType: 'performance' | 'evaluation' // Added to distinguish source types
+  sourceType: string // Added to distinguish source types
 }
 
 export interface UpdateNoteRequest {
@@ -242,6 +242,7 @@ export interface BaseSource {
   command_id?: string
   status?: string
   processing_info?: Record<string, unknown>
+  sourceType?: string | null// Added to distinguish source types
 }
 
 // Performance

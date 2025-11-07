@@ -343,7 +343,7 @@ class SourceResponse(BaseModel):
     processing_info: Optional[Dict] = None
     # Notebook associations
     notebooks: Optional[List[str]] = None
-    sourceType: str = "performance"
+    sourceType: str
 
 
 class SourceListResponse(BaseModel):
@@ -361,7 +361,7 @@ class SourceListResponse(BaseModel):
     command_id: Optional[str] = None
     status: Optional[str] = None
     processing_info: Optional[Dict[str, Any]] = None
-    sourceType: str = "performance"
+    sourceType: str
 
 
 # Context API models

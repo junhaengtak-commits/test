@@ -195,6 +195,7 @@ class SourcesService:
         source.id = response_data["id"]
         source.created = response_data["created"]
         source.updated = response_data["updated"]
+        source.sourceType = response_data["sourceType"]
 
         # Check if this is an async processing response
         if (

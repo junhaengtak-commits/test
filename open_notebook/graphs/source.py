@@ -82,8 +82,14 @@ async def save_source(state: SourceState) -> dict:
     # Preserve existing title if none provided in processed content
     if content_state.title:
         source.title = content_state.title
+    # Debug: log current sourceType before saving to DB
+    try:
+        logger.debug(f"save_source: source.id={source.id}, sourceType={getattr(source, 'sourceType', None)}")
+    except Exception:
+        logger.debug("save_source: could not read sourceType for source")
     
     await source.save()
+    logger.debug(f"save_source: saved source.id={source.id} (sourceType={getattr(source, 'sourceType', None)})")
 
     # NOTE: Notebook associations are created by the API immediately for UI responsiveness
     # No need to create them here to avoid duplicate edges

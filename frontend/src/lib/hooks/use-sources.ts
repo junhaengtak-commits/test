@@ -137,8 +137,8 @@ export function useFileUpload() {
   const { toast } = useToast()
 
   return useMutation({
-    mutationFn: ({ file, notebookId }: { file: File; notebookId: string }) =>
-      sourcesApi.upload(file, notebookId),
+    mutationFn: ({ file, notebookId, sourceType }: { file: File; notebookId: string, sourceType: string }) =>
+      sourcesApi.upload(file, notebookId, sourceType),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ 
         queryKey: QUERY_KEYS.sources(variables.notebookId) 

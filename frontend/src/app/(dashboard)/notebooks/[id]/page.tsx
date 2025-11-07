@@ -123,7 +123,7 @@ export default function NotebookPage() {
                   sourceType="performance"
                   sources={sources?.filter((s): s is PerformanceListResponse => {
                   // Performance 소스만 필터링
-                    const sourceType = (s as any).sourceType ?? 'performance'  // ← 기본값: performance
+                    const sourceType = (s as any).sourceType || 'performance'  // ← 기본값: performance
                     return sourceType === 'performance'
                   })}
                   isLoading={sourcesLoading}
@@ -140,7 +140,7 @@ export default function NotebookPage() {
                   sourceType="evaluation"
                   sources={sources?.filter((s): s is EvaluationListResponse => {
                   // evaluation 소스만 필터링
-                    const sourceType = (s as any).sourceType ?? 'evaluation'  // ← 기본값: evaluation
+                    const sourceType = (s as any).sourceType || 'evaluation'  // ← 기본값: evaluation
                     return sourceType === 'evaluation'
                   })}
                   isLoading={sourcesLoading}

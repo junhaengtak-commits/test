@@ -103,6 +103,7 @@ export function AddExistingSourceDialog({
         insights_count: 0,
         created: r.created,
         updated: r.updated,
+        sourceType: sourceType,
       })) as SourceListResponse[]
 
       setFilteredSources(sources)

@@ -17,6 +17,7 @@ export const sourcesApi = {
     offset?: number
     sort_by?: 'created' | 'updated'
     sort_order?: 'asc' | 'desc'
+    sourceType?: 'performance' | 'evaluation'  // ← 이 한 줄 추가
   }) => {
     const response = await apiClient.get<SourceListResponse[]>('/sources', { params })
     return response.data
@@ -81,12 +82,13 @@ export const sourcesApi = {
     return response.data
   },
 
-  upload: async (file: File, notebook_id: string) => {
+  upload: async (file: File, notebook_id: string, sourceType: string) => {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('notebook_id', notebook_id)
     formData.append('type', 'upload')
     formData.append('async_processing', 'true')
+    formData.append('sourceType', sourceType)  // ← 이 한 줄 추가
     
     const response = await apiClient.post<SourceResponse>('/sources', formData, {
       headers: {
